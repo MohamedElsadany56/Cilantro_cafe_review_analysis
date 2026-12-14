@@ -1,0 +1,64 @@
+# Scrape the 9 Cilantro listings found on Google Maps that are missing from the database (full history).
+# URLs are direct place links (with the place ID), not searches, so each lands on the right listing.
+# Run (from google-reviews-scraper-pro/): python start.py --config ../config/new_branches.yaml
+# After each place the log prints "Registered place: <id> (<Google name>)" - check that name
+# looks like the branch I expect. If a search lands on the wrong place, open the real branch
+# in Google Maps, click Share, and replace that url with the maps.app.goo.gl link.
+
+headless: false                 # visible Chrome so I can see where it lands
+sort_by: "newest"
+browser_profile_dir: "~/.google-reviews-scraper/browser-profile"
+
+scrape_mode: "full"
+stop_threshold: 0
+max_reviews: 0
+max_scroll_attempts: 1000
+scroll_idle_limit: 15
+
+db_path: "../data/raw/cilantro_reviews.db"   # paths are relative to the scraper folder
+convert_dates: true
+download_images: false
+use_mongodb: false
+use_s3: false
+replace_urls: false
+
+backup_to_json: true
+json_path: "../data/raw/cilantro_new_branches.json"
+
+log_level: "INFO"
+log_dir: "logs"
+
+resilience:
+  retry_on_session_death: 2
+  retry_backoff_base_seconds: 3
+  rate_limit_cooldown_seconds: 120
+
+# No date filter: these are new places, so take their full history.
+
+businesses:
+  - url: "https://www.google.com/maps/place/Cilantro+Nile+City+Tower/@30.0719202,31.2275839,17z/data=!3m1!4b1!4m6!3m5!1s0x14584165b40bc82b:0xbcad0af4f48ad81c!8m2!3d30.0719202!4d31.2275839!16s%2Fg%2F11zxtg1xnm?hl=en"
+    custom_params: {company: "Cilantro", branch: "Cilantro Nile City Tower", governorate: "Cairo", area: "Ramlet Boulak / Bulaq", status: "Unverified", source: "Google Maps"}
+
+  - url: "https://www.google.com/maps/place/Cilantro/@30.835736,28.960733,17z/data=!3m1!4b1!4m6!3m5!1s0x145feddc448d884f:0x86fcae9d1d4a0307!8m2!3d30.835736!4d28.960733!16s%2Fg%2F11cn6b28d6?hl=en"
+    custom_params: {company: "Cilantro", branch: "Cilantro Marina 5", governorate: "Matrouh", area: "North Coast (Marina El Alamein)", status: "Unverified", source: "Google Maps"}
+
+  - url: "https://www.google.com/maps/place/Cilantro/@30.8254351,29.0039464,17z/data=!3m1!4b1!4m6!3m5!1s0x145fed0b9619a875:0xef549e26d3ea5475!8m2!3d30.8254351!4d29.0039464!16s%2Fg%2F11c2mcy2cc?hl=en"
+    custom_params: {company: "Cilantro", branch: "Cilantro El Alamein", governorate: "Matrouh", area: "North Coast (El Alamein)", status: "Temporarily Closed", source: "Google Maps"}
+
+  - url: "https://www.google.com/maps/place/Cilantro/@29.9830134,31.33968,17z/data=!3m1!4b1!4m6!3m5!1s0x14583969a8c74ab5:0xe358c1de68910a33!8m2!3d29.9830134!4d31.33968!16s%2Fg%2F1q6659shx?hl=en"
+    custom_params: {company: "Cilantro", branch: "Cilantro Baron Mall", governorate: "Cairo", area: "Katameya / Ring Road", status: "Permanently Closed", source: "Google Maps"}
+
+  - url: "https://www.google.com/maps/place/Cilantro/@27.8637777,34.3124861,17z/data=!3m1!4b1!4m6!3m5!1s0x14533a193ba8e081:0xc80f49c983f763fa!8m2!3d27.8637777!4d34.3124861!16s%2Fg%2F1vb_r3mk?hl=en"
+    custom_params: {company: "Cilantro", branch: "Cilantro Sharm El Sheikh Hadaba (closed)", governorate: "South Sinai", area: "Sharm El Sheikh (Hadaba / Il Mercato)", status: "Permanently Closed", source: "Google Maps"}
+
+  - url: "https://www.google.com/maps/place/Cilantro/@27.9142293,34.3278699,17z/data=!3m1!4b1!4m6!3m5!1s0x14533829026e1183:0x65846ba220918623!8m2!3d27.9142293!4d34.3278699!16s%2Fg%2F1tj4_wnd?hl=en"
+    custom_params: {company: "Cilantro", branch: "Cilantro Sharm El Sheikh Naama Bay (closed)", governorate: "South Sinai", area: "Sharm El Sheikh (Naama Bay)", status: "Permanently Closed", source: "Google Maps"}
+
+  - url: "https://www.google.com/maps/place/Cilantro+Degla+Walk/@29.9592122,31.2843118,17z/data=!3m1!4b1!4m6!3m5!1s0x14583901374057d3:0x44e2c79d99496833!8m2!3d29.9592122!4d31.2843118!16s%2Fg%2F11_0gbzly5?hl=en"
+    custom_params: {company: "Cilantro", branch: "Cilantro Degla Walk", governorate: "Cairo", area: "Maadi", status: "Unverified", source: "Google Maps"}
+
+  - url: "https://www.google.com/maps/place/Cilantro+cafe/@31.0301957,28.5949867,17z/data=!3m1!4b1!4m6!3m5!1s0x146007d256369bf1:0xbb06f53e09a1e6fc!8m2!3d31.0301957!4d28.5949867!16s%2Fg%2F11hz15fm41?hl=en"
+    custom_params: {company: "Cilantro", branch: "Cilantro Al Dabaa", governorate: "Matrouh", area: "North Coast (Al Dabaa / Ghazal)", status: "Unverified", source: "Google Maps"}
+
+  - url: "https://www.google.com/maps/place/Cilantro+Mossadak/@30.0400618,31.2084523,17z/data=!3m1!4b1!4m6!3m5!1s0x145847ecd82ee3fd:0xdbe911ecbcea92ab!8m2!3d30.0400618!4d31.2084523!16s%2Fg%2F11h3bjcvb5?hl=en"
+    custom_params: {company: "Cilantro", branch: "Cilantro Dokki (old Mossadak, closed)", governorate: "Giza", area: "Dokki", status: "Permanently Closed", source: "Google Maps"}

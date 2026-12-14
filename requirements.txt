@@ -1,0 +1,12 @@
+# data pipeline (src/)
+pandas>=2.1
+numpy>=1.26
+openpyxl>=3.1
+xlsxwriter>=3.1
+
+# sentiment step (src/analyze_reviews.py) - not needed with --stars-only.
+# On Colab, torch and transformers are already installed.
+torch>=2.2
+transformers>=4.40
+sentencepiece>=0.2
+protobuf>=4.25

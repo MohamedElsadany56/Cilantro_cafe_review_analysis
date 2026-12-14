@@ -1,0 +1,18 @@
+relationship dafcc09e-7fd5-4ae9-8a5f-4b56f0df4274
+	fromColumn: Reviews.Branch
+	toColumn: Branches.Branch
+
+relationship 8121b0ff-59f1-447d-8890-c3af487f2087
+	fromColumn: 'Review Topics'.'Review ID'
+	toColumn: Reviews.'Review ID'
+
+relationship dc71cacb-9aee-4a18-be58-bebd43c480e8
+	joinOnDateBehavior: datePartOnly
+	fromColumn: Reviews.'Review Date'
+	toColumn: LocalDateTable_77bea912-12b8-4ea5-bdda-b0e14910a205.Date
+
+relationship 8a0a376a-736c-4b00-9208-581fdf966130
+	joinOnDateBehavior: datePartOnly
+	fromColumn: Reviews.Month
+	toColumn: LocalDateTable_a013620e-0923-4797-b9af-85055ae2e996.Date
+

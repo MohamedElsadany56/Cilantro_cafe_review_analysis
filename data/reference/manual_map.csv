@@ -1,0 +1,70 @@
+place_id,branch,confidence,note
+0x145815882825ec47:0x92656fe622eb4f81,Cilantro Korba,high,name
+0x14583fd84108638b:0xfce083e4ff9f4699,Cilantro City Stars,high,name
+0x1458166b6bc9964b:0x858a8e7308daf45f,Cilantro Sheraton,high,name
+0x1458179d9b62e76f:0xe6fbe879f17ce031,Cilantro Mobil Sheraton,likely,Google name 'Cilantro New Sheraton'; 1.4 km from the official Mobil Sheraton pin (no listing at the pin). Rating 4.4 matches your sheet - verify
+0x14583e189823fc4b:0x7e8b263b9faa1210,Cilantro Merghany,high,name
+0x14583e722f2880c3:0xe08e1a3a7cf1dd6,Cilantro City Light,high,City Lights
+0x145815d74272b301:0xee19b16d40a3bf54,Cilantro El Shams,high,official map pin 4 m away
+0x145815aafa9a9f6f:0xe5bc1e98a16fa4e9,Cilantro Harbeya,high,Military Academy
+0x14583e65c5c6db47:0x937692d584a38528,Cilantro Abbas Akkad,high,name
+0x145817d8af3cb11d:0xcc6cecef4674e3ff,Cilantro Mobil Gesr Suez,high,name
+0x14583fe4ced1bd45:0xc96c7c6ae3953f84,Cilantro CO-OP Salah Salem,high,name
+0x1458408f15b8e877:0x6fb1de52e074b9b8,Cilantro Tahrir,high,name
+0x145847f8192bad47:0x7daaaef80faa68b7,Cilantro Mesaha,high,Msaha
+0x1458413a6bccb49d:0x70aab26eb6a5265b,Cilantro Mohandeseen,high,Mohandssain
+0x145847086a67fc51:0x5b72a018f6c8be77,Cilantro Dokki,high,'Cilantro Mossadak (New)' - 600 m from the official Dokki pin; the old Dokki listing is mapped separately
+0x1458411e0a288231:0xc7867cf34fa2bdb,Cilantro Zamalek,likely,"your Zamalek link; Google marks it permanently closed (Om Kolthoom Hotel), 1 km from the official pin; rating 3.7 vs sheet 4.7"
+0x145847f684b74a3d:0x3cdd92949b87dff0,Cilantro Road 9 Maadi,high,Street 9 Maadi
+0x145847f68fbd34f9:0x50dcde4d6a9855a3,Cilantro Maadi Nasr,high,official map pin 51 m away
+0x145838b695a3bf09:0x4cf7629d325d1ae6,Cilantro Mokattam,high,name
+0x1458467cc6274ac7:0x991480fb31d6ddf9,Cilantro Haram,high,name
+0x14583d0e5a8301dd:0xa25abd50c93c69cc,Cilantro Cairo Festival City,high,CFC Mall
+0x14583dece0a61175:0x4cb03695743d17e6,Cilantro Total 90 Street,high,Total 90
+0x14583cefefe39e41:0xeb57e82ce49c911,Cilantro Downtown Mall,high,name
+0x1458198e68c27e5b:0x2c529ae824b17cf5,Cilantro El Rehab Yard Mall,high,name
+0x14583d6007f2e399:0x130c1dcd5c090c73,Cilantro ADNOC 5th Settlement,high,name
+0x14585b61e3f68287:0xc3f6e86ac53fc07,Cilantro Taqa New Giza,high,name
+0x14585a4337091129:0x834374c71a9f5c52,Cilantro Hyper One,high,HyperOne
+0x145857764cb5b093:0xbee6aabf62ea1104,Cilantro Family Mall,likely,same coordinates as the 814-review 'Cilantro' listing (duplicate listing) - combined
+0x145856e355dfe14d:0xce349195b262176b,Cilantro Family Mall,likely,same coordinates as the 'Cilantro Family Mall' listing (duplicate listing) - combined
+0x14f5c517ae74a5a9:0x8a9640900b42ccc6,Cilantro Gleem,high,official map pin 1 m away
+0x14f5c38a61e1f985:0xcd034af079428647,Cilantro Alex Library,high,stored url is your Alex Library share link
+0x14f5c5c8570df745:0x185b5055e9a5eb99,Cilantro San Stefano,high,name
+0x14450bf4fe434199:0x9be10c62d0174e48,Cilantro Asyut,high,coordinates are in Asyut
+0x1436654a26b8c99b:0x724b7b841fbacc8b,Cilantro Aswan,high,name
+0x14581dbed3d3a755:0x9f7783328c11f7ac,Cilantro Terrace Mall,high,Terrace Mall (Shorouk City)
+0x1458386d7cdbffff:0xe5361ee59fc83cca,Cilantro Degla Maadi,high,name
+0x14584f07425106e7:0xda6e16049b84bdb1,Cilantro Ahram Mall,verified,area inferred from coordinates | checked by you on Maps 2026-11-27
+0x145823981c78a263:0xec11448af885ca36,Cilantro Vogue S90,high,name
+0x145839ecc5108afd:0x8813d75c2bbdf52e,Cilantro Zahraa El Maadi,high,name
+0x1457f535e03cc10f:0x7c45cda4a0914d66,Cilantro Strip Madinaty,high,name
+0x1458574a83d6bf99:0x566839e13ead063,Cilantro October Plaza,high,name
+0x14f5c54be6cbce7f:0x572e47eeda03120e,Cilantro Zahran,verified,"nearest Google listing to the official Zahran pin (about 1.1 km, Abou Quir Rd) - verify | checked by you on Maps 2026-11-27"
+0x145857eb46d0ecdb:0x64b9f90124627262,Cilantro Wady Degla Club,verified,club location inferred from coordinates | checked by you on Maps 2026-11-27
+0x14583ffd4d7d57c1:0xc26d3b963e7a187e,Cilantro Tayaran,high,name
+0x14585b883bf03011:0xd87cb8a6ee17880f,Cilantro Rofayda,high,Rofayda Health Park
+0x14585739e002234f:0x4b53a7d7631f3d35,Cilantro Cafe M.U.S.T,high,name
+0x1458192b90cba661:0x12e335701cf3473a,Cilantro Signature Mall,verified,area inferred from coordinates | checked by you on Maps 2026-11-27
+0x14585910240e4707:0x9f47054f8d100492,Cilantro SODIC,verified,SODIC West - area inferred from coordinates | checked by you on Maps 2026-11-27
+0x1457f7053b831461:0x32222eef6f88a002,Cilantro Open Air Mall,verified,area inferred from coordinates | checked by you on Maps 2026-11-27
+0x14583df502155c91:0x4becbc2ae4b5e3a7,Cilantro Queens Royal,verified,area inferred from coordinates | checked by you on Maps 2026-11-27
+0x145847ba4fe8f1d7:0xae2d4e49fb0d9235,Cilantro Wadi Degla Club (2nd listing),verified,different place than the 'Wady Degla Club' listing (about 4 km apart) - verify area | checked by you on Maps 2026-11-27
+0x14585b9a674f89e9:0xcc978215df85b3fc,Cilantro Smart Village,high,name
+0x14584759567bab77:0xe593956a3faff607,Cilantro Nile Tower,verified,area inferred from coordinates | checked by you on Maps 2026-11-27
+0x14f5d1842344b205:0x79f27dbc44dbe640,Cilantro AAST,verified,Arab Academy campus coordinates | checked by you on Maps 2026-11-27
+0x145851ba0ec1e883:0x3d7074bdb3dd097,Cilantro Dar El Fouad,high,Dar Al Fouad Hospital
+0x145823133871d09f:0x9095b7391aa317a,Cilantro EastHill Delta,verified,area inferred from coordinates | checked by you on Maps 2026-11-27
+0x145f8fe2cb5e82c1:0x3a3d57fccbcea7e7,Cilantro Porto Marina,verified,North Coast coordinates match the directory listing for Porto Marina (Km 97 Alex-Matrouh Rd) - verify | checked by you on Maps 2026-11-27
+0x145857c87da734af:0xd64c7b758bbdf394,Cilantro Taqa West Somid,high,official map pin for Taqa West Somid is 30 m away; Google rating 4.7 matches your sheet (4.7); listed as a mobile Cilantro at Shaarawy
+0x1458452c498775d1:0x3200188ec867e008,EXCLUDE,,you asked to drop this unnamed 33-review place
+0x31cc4c94f1ff5891:0x6b70f36519772863,EXCLUDE,,Culinary & Pastry Academy is not a cafe branch - delete this line to keep its reviews
+0x14584165b40bc82b:0xbcad0af4f48ad81c,Cilantro Nile City Tower,high,"Google listing 'Cilantro Nile City Tower', 2005 Nile Corniche, Ramlet Bulaq - this is the 'Ramlet Boulak' branch"
+0x145feddc448d884f:0x86fcae9d1d4a0307,Cilantro Marina 5,verified,"Google listing 'Cilantro', Marina El Alamein - the place the Marina 5 Total search landed on | checked by you on Maps 2026-11-27"
+0x145fed0b9619a875:0xef549e26d3ea5475,Cilantro El Alamein,verified,"Google listing 'Cilantro', El Alamein, marked temporarily closed | checked by you on Maps 2026-11-27"
+0x14583969a8c74ab5:0xe358c1de68910a33,Cilantro Baron Mall,verified,official Cilantro map pin for Baron Mall is on this listing (1 m); Google marks it permanently closed | checked by you on Maps 2026-11-27
+0x14533a193ba8e081:0xc80f49c983f763fa,Cilantro Sharm El Sheikh Hadaba (closed),verified,"Closed listing in Hadaba, where Il Mercato is | checked by you on Maps 2026-11-27"
+0x14533829026e1183:0x65846ba220918623,Cilantro Sharm El Sheikh Naama Bay (closed),verified,Closed listing in Naama Bay | checked by you on Maps 2026-11-27
+0x14583901374057d3:0x44e2c79d99496833,Cilantro Degla Walk,high,"Google listing 'Cilantro Degla Walk' (new, 1 review)"
+0x146007d256369bf1:0xbb06f53e09a1e6fc,Cilantro Al Dabaa,verified,'Cilantro cafe' at Al Dabaa - may be an unrelated cafe with the same name; set to EXCLUDE if so | checked by you on Maps 2026-11-27
+0x145847ecd82ee3fd:0xdbe911ecbcea92ab,"Cilantro Dokki (old Mossadak, closed)",high,"official Dokki pin is on this listing (24 Mossadak, 849 reviews, permanently closed) - not scraped yet"

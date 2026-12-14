@@ -1,0 +1,37 @@
+# Scraper: separate upstream repo, cloned next to my code (see README)
+google-reviews-scraper-pro/
+
+# Scraped and generated data (raw data has reviewer names)
+data/raw/
+data/interim/
+data/results/
+powerbi/data/
+*.db
+*.db-shm
+*.db-wal
+*.zip
+
+# Source images I collected for the report (the report keeps its own copies)
+assets/
+
+# Files waiting for me to delete
+_to_delete/
+
+# Power BI local files
+**/.pbi/localSettings.json
+**/.pbi/cache.abf
+
+# Python
+venv/
+.venv/
+__pycache__/
+*.pyc
+.ipynb_checkpoints/
+
+# OS / editors
+.DS_Store
+Thumbs.db
+desktop.ini
+.vscode/
+.idea/
+.env

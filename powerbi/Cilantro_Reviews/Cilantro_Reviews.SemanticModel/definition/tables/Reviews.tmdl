@@ -1,0 +1,259 @@
+table Reviews
+	lineageTag: 1493854a-6836-43d9-b7df-65002729af6d
+
+	/// Number of reviews (with or without a comment).
+	measure 'Review Count' = COUNTROWS ( Reviews )
+		formatString: #,##0
+		lineageTag: e132f351-fed4-48ab-a845-6e1310276d69
+
+	/// Average star rating.
+	measure 'Avg Rating' = AVERAGE ( Reviews[Rating] )
+		formatString: 0.00
+		lineageTag: 87b4a43b-94ed-4d43-ad49-de8a35ac76eb
+
+	/// Share of reviews with 1 or 2 stars.
+	measure '% 1-2 Stars' = DIVIDE ( CALCULATE ( COUNTROWS ( Reviews ), Reviews[Rating] <= 2 ), [Review Count] )
+		formatString: 0.0%
+		lineageTag: b6f3f74c-459c-40ed-9eb7-02aa21b788e3
+
+	/// Reviews with a written comment.
+	measure Comments = CALCULATE ( COUNTROWS ( Reviews ), Reviews[Has Comment] = TRUE () )
+		formatString: #,##0
+		lineageTag: 5d385229-d94f-4e1c-b191-639ba1407aaa
+
+	/// Comments whose final sentiment is negative.
+	measure 'Negative Comments' = CALCULATE ( COUNTROWS ( Reviews ), Reviews[Sentiment] = "negative" )
+		formatString: #,##0
+		lineageTag: 95973769-e5fc-45d1-9f58-3db5800c534b
+
+	/// Share of written comments that are negative.
+	measure '% Negative Comments' = DIVIDE ( [Negative Comments], [Comments] )
+		formatString: 0.0%
+		lineageTag: 7814de8f-f199-417c-85a5-d1b81cc6c5d7
+
+	/// Average rating, about Dec 2024 to Nov 2025.
+	measure 'Avg Rating Prev Year' = CALCULATE ( [Avg Rating], Reviews[Period] = "Previous year" )
+		formatString: 0.00
+		lineageTag: c85f7645-a478-4e38-9b11-b5fe4c49a3a3
+
+	/// Average rating, Dec 2025 to Nov 2026.
+	measure 'Avg Rating Last 12m' = CALCULATE ( [Avg Rating], Reviews[Period] = "Last 12 months" )
+		formatString: 0.00
+		lineageTag: f3ced00d-b30c-40e0-a249-942495ca672e
+
+	/// Last 12 months minus previous year; blank when either period has fewer than 50 reviews.
+	measure 'Rating Change' =
+			VAR _prevN = CALCULATE ( [Review Count], Reviews[Period] = "Previous year" )
+			VAR _lastN = CALCULATE ( [Review Count], Reviews[Period] = "Last 12 months" )
+			RETURN
+			    IF ( _prevN >= 50 && _lastN >= 50, [Avg Rating Last 12m] - [Avg Rating Prev Year] )
+		formatString: +0.00;-0.00;0.00
+		lineageTag: 505a4fc9-ed38-425a-8739-01c461ec21a8
+
+	/// Maroon for a drop of 0.25+ stars, green for a gain of 0.25+, sand otherwise.
+	measure 'Rating Change Color' =
+			SWITCH (
+			    TRUE (),
+			    ISBLANK ( [Rating Change] ), "#C9B48E",
+			    [Rating Change] <= -0.25, "#6A1D1F",
+			    [Rating Change] >= 0.25, "#5E7C5B",
+			    "#C9B48E"
+			)
+		lineageTag: 7a1590fb-1f77-4366-8ddf-24d13c5aeda1
+
+	/// Branches whose rating fell 0.25 stars or more (50+ reviews in each period).
+	measure 'Declining Branches' = COUNTROWS ( FILTER ( VALUES ( Branches[Branch] ), [Rating Change] <= -0.25 ) )
+		formatString: 0
+		lineageTag: 8b0cdc79-410c-4448-a1ff-0e8ab83edf05
+
+	/// Chain-level change in average rating.
+	measure 'Rating Change vs Prev Year' = [Avg Rating Last 12m] - [Avg Rating Prev Year]
+		formatString: +0.00;-0.00;0.00
+		lineageTag: b5e91b11-f8e2-4fd7-a39a-e46ef38f9858
+
+	/// Text under the rating card.
+	measure 'Rating Change Label' =
+			VAR _c = [Rating Change vs Prev Year]
+			RETURN
+			    IF ( ISBLANK ( _c ), BLANK (), FORMAT ( _c, "+0.00;-0.00;0.00" ) & " vs previous year" )
+		lineageTag: 1f9037e7-35ae-4699-b8c5-a2046c865111
+
+	column 'Review ID'
+		dataType: string
+		isHidden
+		lineageTag: 77cc82c0-103b-495f-91e9-137a564bd06a
+		summarizeBy: none
+		sourceColumn: Review ID
+
+		annotation SummarizationSetBy = User
+
+	column Branch
+		dataType: string
+		lineageTag: 132824a1-8d8e-4009-b724-055b528e64df
+		summarizeBy: none
+		sourceColumn: Branch
+
+		annotation SummarizationSetBy = User
+
+	column 'Review Date'
+		dataType: dateTime
+		formatString: yyyy-mm-dd
+		lineageTag: 40a0fb59-2f1a-4ea2-b6e8-c6f233ab2092
+		summarizeBy: none
+		sourceColumn: Review Date
+
+		variation Variation
+			isDefault
+			relationship: dc71cacb-9aee-4a18-be58-bebd43c480e8
+			defaultHierarchy: LocalDateTable_77bea912-12b8-4ea5-bdda-b0e14910a205.'Date Hierarchy'
+
+		annotation SummarizationSetBy = User
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column Month
+		dataType: dateTime
+		formatString: mmm yyyy
+		lineageTag: d718e5b8-7ce0-4f8a-b720-ef2d86c990fd
+		summarizeBy: none
+		sourceColumn: Month
+
+		variation Variation
+			isDefault
+			relationship: 8a0a376a-736c-4b00-9208-581fdf966130
+			defaultHierarchy: LocalDateTable_a013620e-0923-4797-b9af-85055ae2e996.'Date Hierarchy'
+
+		annotation SummarizationSetBy = User
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column 'Year Month'
+		dataType: string
+		lineageTag: 517b2ac2-b0a4-4f6d-8a50-c52cb0a681ac
+		summarizeBy: none
+		sourceColumn: Year Month
+
+		annotation SummarizationSetBy = User
+
+	column Period
+		dataType: string
+		lineageTag: d49b549a-b3fe-44df-949c-781c85e5d9e0
+		summarizeBy: none
+		sourceColumn: Period
+
+		annotation SummarizationSetBy = User
+
+	column Rating
+		dataType: int64
+		formatString: 0
+		lineageTag: c686b1d0-fbd7-4904-bf8b-ee61f90ada39
+		summarizeBy: none
+		sourceColumn: Rating
+
+		annotation SummarizationSetBy = User
+
+	column 'Star Sentiment'
+		dataType: string
+		lineageTag: 5f2ebbb4-638b-4a4a-b25f-d93cabd223c3
+		summarizeBy: none
+		sourceColumn: Star Sentiment
+
+		annotation SummarizationSetBy = User
+
+	column 'Has Comment'
+		dataType: boolean
+		lineageTag: 0705ad27-4d14-4637-a4e3-7c59da5080c9
+		summarizeBy: none
+		sourceColumn: Has Comment
+
+		annotation SummarizationSetBy = User
+
+	column Language
+		dataType: string
+		lineageTag: 3ff092b6-1b40-4c1c-ab5b-06867d252ea9
+		summarizeBy: none
+		sourceColumn: Language
+
+		annotation SummarizationSetBy = User
+
+	column Sentiment
+		dataType: string
+		lineageTag: 7b09c2dc-8a70-4f84-b954-85ad82c244ab
+		summarizeBy: none
+		sourceColumn: Sentiment
+
+		annotation SummarizationSetBy = User
+
+	column 'Sentiment Score'
+		dataType: double
+		formatString: 0.00
+		lineageTag: c3bd26b3-172b-4106-a00f-9e373389b2ed
+		summarizeBy: none
+		sourceColumn: Sentiment Score
+
+		annotation SummarizationSetBy = User
+
+	column 'Stars Disagree'
+		dataType: boolean
+		lineageTag: 5104cf00-b6ce-41a2-b228-f8af64007ac6
+		summarizeBy: none
+		sourceColumn: Stars Disagree
+
+		annotation SummarizationSetBy = User
+
+	column 'Review Text'
+		dataType: string
+		lineageTag: 69a86324-c307-49c9-80c5-70979eb76771
+		summarizeBy: none
+		sourceColumn: Review Text
+
+		annotation SummarizationSetBy = User
+
+	column Likes
+		dataType: int64
+		formatString: 0
+		lineageTag: b41d706d-fe1c-473e-a6af-3e39c17bd0eb
+		summarizeBy: none
+		sourceColumn: Likes
+
+		annotation SummarizationSetBy = User
+
+	column 'Owner Replied'
+		dataType: boolean
+		lineageTag: cb44cf2b-00cb-4373-8eb7-d0d139e510ee
+		summarizeBy: none
+		sourceColumn: Owner Replied
+
+		annotation SummarizationSetBy = User
+
+	partition Reviews = m
+		mode: import
+		source =
+				let
+					Source = Csv.Document(File.Contents(DataFolder & "reviews.csv"), [Delimiter = ",", Columns = 16, Encoding = 65001, QuoteStyle = QuoteStyle.Csv]),
+					Promoted = Table.PromoteHeaders(Source, [PromoteAllScalars = true]),
+					Blanks = Table.ReplaceValue(Promoted, "", null, Replacer.ReplaceValue, {"review_date", "sentiment_score"}),
+					Renamed = Table.RenameColumns(Blanks, {{"review_id", "Review ID"}, {"branch", "Branch"}, {"review_date", "Review Date"}, {"month", "Month"}, {"year_month", "Year Month"}, {"period", "Period"}, {"rating", "Rating"}, {"star_sentiment", "Star Sentiment"}, {"has_comment", "Has Comment"}, {"language", "Language"}, {"final_sentiment", "Sentiment"}, {"sentiment_score", "Sentiment Score"}, {"stars_disagree", "Stars Disagree"}, {"text", "Review Text"}, {"likes", "Likes"}, {"owner_replied", "Owner Replied"}}),
+					Typed = Table.TransformColumnTypes(Renamed, {
+						{"Review ID", type text},
+						{"Branch", type text},
+						{"Review Date", type date},
+						{"Month", type date},
+						{"Year Month", type text},
+						{"Period", type text},
+						{"Rating", Int64.Type},
+						{"Star Sentiment", type text},
+						{"Has Comment", type logical},
+						{"Language", type text},
+						{"Sentiment", type text},
+						{"Sentiment Score", type number},
+						{"Stars Disagree", type logical},
+						{"Review Text", type text},
+						{"Likes", Int64.Type},
+						{"Owner Replied", type logical}
+					}, "en-US")
+				in
+					Typed
+
+	annotation PBI_ResultType = Table
+

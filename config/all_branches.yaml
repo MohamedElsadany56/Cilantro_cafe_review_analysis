@@ -1,0 +1,281 @@
+# =============================================================================
+# Cilantro Cafe (Egypt) - Google Reviews Scraper config  (merged branch list)
+# Goal: collect ALL reviews for every branch -> sentiment analysis -> Power BI
+# =============================================================================
+# URLs are full Google Maps place links (they contain the place ID, so they
+# resolve to the exact branch). Korba is commented out: it is already fully
+# stored (3,023 reviews). I un-comment it only to refresh it.
+# Run (from google-reviews-scraper-pro/): python start.py --config ../config/all_branches.yaml
+#
+# custom_params columns:
+#   branch      = name used in my branch sheet (join key for Power BI)
+#   google_name = name Google shows for that listing (for auditing)
+#   in_sheet    = false -> branch is NOT in my original sheet
+#   sheet_rating= rating from sheet / Google at collection time
+# =============================================================================
+
+# -----------------------------------------------------------------------------
+# Scraper
+# -----------------------------------------------------------------------------
+headless: false                 # keep false until Chrome starts reliably
+sort_by: "newest"
+
+# Signed-in profile DISABLED for now: Chrome failed to start with it
+# ("cannot connect to chrome"), and the README says signed-out search-based
+# navigation already bypasses the limited view. Re-enable only if scrapes stop
+# at ~5 reviews per branch.
+browser_profile_dir: "~/.google-reviews-scraper/browser-profile"
+
+# new_only = skip reviews already in the DB, insert only missing ones.
+# Safe for resuming after a crash; never overwrites stored reviews.
+scrape_mode: "new_only"
+
+stop_threshold: 0               # 0 = scroll until the list is exhausted
+max_reviews: 0                  # 0 = unlimited
+max_scroll_attempts: 1000
+scroll_idle_limit: 15
+
+# -----------------------------------------------------------------------------
+# Database + processing  (same db_path as before -> existing data is kept)
+# -----------------------------------------------------------------------------
+db_path: "../data/raw/cilantro_reviews.db"   # paths are relative to the scraper folder
+convert_dates: true             # Google gives relative dates -> approximate ISO.
+                                # Older than ~12 months = year buckets only.
+
+download_images: false
+
+use_mongodb: false
+use_s3: false
+replace_urls: false
+
+# -----------------------------------------------------------------------------
+# Output
+# -----------------------------------------------------------------------------
+backup_to_json: true
+json_path: "../data/raw/cilantro_reviews.json"
+# After scraping:  python start.py export --format csv -o cilantro_reviews.csv
+
+# -----------------------------------------------------------------------------
+# Logging + resilience
+# -----------------------------------------------------------------------------
+log_level: "INFO"
+log_dir: "logs"
+
+resilience:
+  retry_on_session_death: 2
+  retry_backoff_base_seconds: 3
+  rate_limit_cooldown_seconds: 120
+
+# -----------------------------------------------------------------------------
+# Date filter DISABLED: scrape everything, filter later in pandas.
+# (Dates older than a year are bucketed, so a cutoff here is inaccurate and
+#  post_filter discards rows permanently.)
+# -----------------------------------------------------------------------------
+# date_filter:
+#   after: "2024-01-01"
+#   mode: "post_filter"
+#   on_unparseable_date: "include"
+
+# -----------------------------------------------------------------------------
+# Branches
+# -----------------------------------------------------------------------------
+businesses:
+
+  # ============ A. East Cairo: Nasr City / Heliopolis / El Nozha ============
+  # ALREADY SCRAPED (3,023 reviews) - un-comment to refresh later
+  # - url: "https://www.google.com/maps/place/Cilantro+Korba/data=!4m7!3m6!1s0x145815882825ec47:0x92656fe622eb4f81!8m2!3d30.0911168!4d31.3239032!16s%2Fg%2F1w02gxy3!19sChIJR-wlKIgVWBQRgU_rIuZvZZI?authuser=0&hl=en&g_ep=EgoyMDI2MTEyMi4wIJJjKgBIAVAD&rclk=1"
+  #   custom_params: {company: "Cilantro", branch: "Cilantro Korba", google_name: "Cilantro Korba", in_sheet: true, governorate: "Cairo", area: "Heliopolis", status: "Active", sheet_rating: 4.3, source: "Google Maps"}
+
+  - url: "https://www.google.com/maps/place/Cilantro+City+Stars/data=!4m7!3m6!1s0x14583fd84108638b:0xfce083e4ff9f4699!8m2!3d30.0735348!4d31.3467377!16s%2Fg%2F11shlvdjry!19sChIJi2MIQdg_WBQRmUaf_-SD4Pw?authuser=0&hl=en&g_ep=EgoyMDI2MTEyMi4wIJJjKgBIAVAD&rclk=1"
+    custom_params: {company: "Cilantro", branch: "Cilantro City Stars", google_name: "Cilantro City Stars", in_sheet: true, governorate: "Cairo", area: "Nasr City", status: "Active", sheet_rating: 4.6, source: "Google Maps"}
+
+  - url: "https://www.google.com/maps/place/Cilantro+Sheraton/data=!4m7!3m6!1s0x1458166b6bc9964b:0x858a8e7308daf45f!8m2!3d30.1026907!4d31.3724113!16s%2Fg%2F11j0sqx__w!19sChIJS5bJa2sWWBQRX_TaCHOOioU?authuser=0&hl=en&g_ep=EgoyMDI2MTEyMi4wIJJjKgBIAVAD&rclk=1"
+    custom_params: {company: "Cilantro", branch: "Cilantro Sheraton", google_name: "Cilantro Sheraton", in_sheet: true, governorate: "Cairo", area: "El Nozha / Sheraton", status: "Active", sheet_rating: 4.3, source: "Google Maps"}
+
+  # Google lists this one simply as "Cilantro" (67 Saqr Korayesh) = Mobil Sheraton
+  - url: "https://www.google.com/maps/place/Cilantro/data=!4m7!3m6!1s0x1458179d9b62e76f:0xe6fbe879f17ce031!8m2!3d30.1055589!4d31.3725485!16s%2Fg%2F11k4hm16wc!19sChIJb-dim50XWBQRMeB88Xno--Y?authuser=0&hl=en&g_ep=EgoyMDI2MTEyMi4wIJJjKgBIAVAD&rclk=1"
+    custom_params: {company: "Cilantro", branch: "Cilantro Mobil Sheraton", google_name: "Cilantro", in_sheet: true, governorate: "Cairo", area: "El Nozha / Sheraton", status: "Active", sheet_rating: 4.4, source: "Google Maps"}
+
+  - url: "https://www.google.com/maps/place/Cilantro+Merghany/data=!4m7!3m6!1s0x14583e189823fc4b:0x7e8b263b9faa1210!8m2!3d30.0845002!4d31.3320478!16s%2Fg%2F1tvdxr9y!19sChIJS_wjmBg-WBQREBKqnzsmi34?authuser=0&hl=en&g_ep=EgoyMDI2MTEyMi4wIJJjKgBIAVAD&rclk=1"
+    custom_params: {company: "Cilantro", branch: "Cilantro Merghany", google_name: "Cilantro Merghany", in_sheet: true, governorate: "Cairo", area: "Nasr City / Heliopolis", status: "Active", sheet_rating: 4.4, source: "Google Maps"}
+
+  - url: "https://www.google.com/maps/place/Cilantro+City+Lights/data=!4m7!3m6!1s0x14583e722f2880c3:0xe08e1a3a7cf1dd6!8m2!3d30.0689117!4d31.3446195!16s%2Fg%2F1td82221!19sChIJw4AoL3I-WBQR1h3Pp6PhCA4?authuser=0&hl=en&g_ep=EgoyMDI2MTEyMi4wIJJjKgBIAVAD&rclk=1"
+    custom_params: {company: "Cilantro", branch: "Cilantro City Light", google_name: "Cilantro City Lights", in_sheet: true, governorate: "Cairo", area: "Nasr City", status: "Active", sheet_rating: 4.3, source: "Google Maps"}
+
+  - url: "https://www.google.com/maps/place/Cilantro+Shams+Club/data=!4m7!3m6!1s0x145815d74272b301:0xee19b16d40a3bf54!8m2!3d30.1184952!4d31.3498904!16s%2Fg%2F1tm1mrg2!19sChIJAbNyQtcVWBQRVL-jQG2xGe4?authuser=0&hl=en&g_ep=EgoyMDI2MTEyMi4wIJJjKgBIAVAD&rclk=1"
+    custom_params: {company: "Cilantro", branch: "Cilantro El Shams", google_name: "Cilantro Shams Club", in_sheet: true, governorate: "Cairo", area: "Heliopolis / El Nozha", status: "Active", sheet_rating: 4.2, source: "Google Maps"}
+
+  - url: "https://www.google.com/maps/place/Cilantro+Military+Academy/data=!4m7!3m6!1s0x145815aafa9a9f6f:0xe5bc1e98a16fa4e9!8m2!3d30.1042003!4d31.3491802!16s%2Fg%2F11mv6x9f5_!19sChIJb5-a-qoVWBQR6aRvoZgevOU?authuser=0&hl=en&g_ep=EgoyMDI2MTEyMi4wIJJjKgBIAVAD&rclk=1"
+    custom_params: {company: "Cilantro", branch: "Cilantro Harbeya", google_name: "Cilantro Military Academy", in_sheet: true, governorate: "Cairo", area: "Heliopolis / El Nozha", status: "Active", sheet_rating: 4.3, source: "Google Maps"}
+
+  - url: "https://www.google.com/maps/place/Cilantro+Abbas+Al+Akkad/data=!4m7!3m6!1s0x14583e65c5c6db47:0x937692d584a38528!8m2!3d30.0600538!4d31.3372776!16s%2Fg%2F1tfhwwsd!19sChIJR9vGxWU-WBQRKIWjhNWSdpM?authuser=0&hl=en&g_ep=EgoyMDI2MTEyMi4wIJJjKgBIAVAD&rclk=1"
+    custom_params: {company: "Cilantro", branch: "Cilantro Abbas Akkad", google_name: "Cilantro Abbas Al Akkad", in_sheet: true, governorate: "Cairo", area: "Nasr City", status: "Active", sheet_rating: 4.4, source: "Google Maps"}
+
+  - url: "https://www.google.com/maps/place/Cilantro+Mobil+Gesr+El+Seuez/data=!4m7!3m6!1s0x145817d8af3cb11d:0xcc6cecef4674e3ff!8m2!3d30.1428814!4d31.404192!16s%2Fg%2F11v459hrgb!19sChIJHbE8r9gXWBQR_-N0Ru_sbMw?authuser=0&hl=en&g_ep=EgoyMDI2MTEyMi4wIJJjKgBIAVAD&rclk=1"
+    custom_params: {company: "Cilantro", branch: "Cilantro Mobil Gesr Suez", google_name: "Cilantro Mobil Gesr El Seuez", in_sheet: true, governorate: "Cairo", area: "El Nozha / Gesr El Suez", status: "Active", sheet_rating: 3.9, source: "Google Maps"}
+
+  - url: "https://www.google.com/maps/place/Cilantro+CO-OP+Salah+Salem/data=!4m7!3m6!1s0x14583fe4ced1bd45:0xc96c7c6ae3953f84!8m2!3d30.0767018!4d31.3117645!16s%2Fg%2F11p4qvxt59!19sChIJRb3RzuQ_WBQRhD-V42p8bMk?authuser=0&hl=en&g_ep=EgoyMDI2MTEyMi4wIJJjKgBIAVAD&rclk=1"
+    custom_params: {company: "Cilantro", branch: "Cilantro CO-OP Salah Salem", google_name: "Cilantro CO-OP Salah Salem", in_sheet: true, governorate: "Cairo", area: "Nasr City / Salah Salem", status: "Active", sheet_rating: 4.4, source: "Google Maps"}
+
+  - url: "https://www.google.com/maps/place/Cilantro+Tayaran/data=!4m7!3m6!1s0x14583ffd4d7d57c1:0xc26d3b963e7a187e!8m2!3d30.0487862!4d31.3282704!16s%2Fg%2F11z73yt6vl!19sChIJwVd9Tf0_WBQRfhh6PpY7bcI?authuser=0&hl=en&g_ep=EgoyMDI2MTEyMi4wIJJjKgBIAVAD&rclk=1"
+    custom_params: {company: "Cilantro", branch: "Cilantro Tayaran", google_name: "Cilantro Tayaran", in_sheet: false, governorate: "Cairo", area: "Nasr City", status: "Active", sheet_rating: 3.7, source: "Google Maps"}
+
+  # ============ B. Central Cairo / Giza / Maadi ============
+  - url: "https://www.google.com/maps/place/Cilantro+Tahrir/data=!4m7!3m6!1s0x1458408f15b8e877:0x6fb1de52e074b9b8!8m2!3d30.043669!4d31.2376639!16s%2Fg%2F1vnn3lyq!19sChIJd-i4FY9AWBQRuLl04FLesW8?authuser=0&hl=en&g_ep=EgoyMDI2MTEyMi4wIJJjKgBIAVAD&rclk=1"
+    custom_params: {company: "Cilantro", branch: "Cilantro Tahrir", google_name: "Cilantro Tahrir", in_sheet: true, governorate: "Cairo", area: "Downtown / Abdeen", status: "Active", sheet_rating: 4.2, source: "Google Maps"}
+
+  - url: "https://www.google.com/maps/place/Cilantro+Msaha/data=!4m7!3m6!1s0x145847f8192bad47:0x7daaaef80faa68b7!8m2!3d30.0353249!4d31.2138946!16s%2Fg%2F11fktc_83r!19sChIJR60rGfhHWBQRt2iqD_iuqn0?authuser=0&hl=en&g_ep=EgoyMDI2MTEyMi4wIJJjKgBIAVAD&rclk=1"
+    custom_params: {company: "Cilantro", branch: "Cilantro Mesaha", google_name: "Cilantro Msaha", in_sheet: true, governorate: "Giza", area: "Dokki", status: "Active", sheet_rating: 4.2, source: "Google Maps"}
+
+  - url: "https://www.google.com/maps/place/Cilantro+Mohandssain/data=!4m7!3m6!1s0x1458413a6bccb49d:0x70aab26eb6a5265b!8m2!3d30.0538921!4d31.2013923!16s%2Fg%2F1tdtyp2w!19sChIJnbTMazpBWBQRWyaltm6yqnA?authuser=0&hl=en&g_ep=EgoyMDI2MTEyMi4wIJJjKgBIAVAD&rclk=1"
+    custom_params: {company: "Cilantro", branch: "Cilantro Mohandeseen", google_name: "Cilantro Mohandssain", in_sheet: true, governorate: "Giza", area: "Mohandessin", status: "Active", sheet_rating: 4.3, source: "Google Maps"}
+
+  - url: "https://www.google.com/maps/place/Cilantro+Mossadak+%28New%29/data=!4m7!3m6!1s0x145847086a67fc51:0x5b72a018f6c8be77!8m2!3d30.0387141!4d31.2024245!16s%2Fg%2F11y0zflmnr!19sChIJUfxnaghHWBQRd77I9higcls?authuser=0&hl=en&g_ep=EgoyMDI2MTEyMi4wIJJjKgBIAVAD&rclk=1"
+    custom_params: {company: "Cilantro", branch: "Cilantro Dokki", google_name: "Cilantro Mossadak (New)", in_sheet: true, governorate: "Giza", area: "Dokki", status: "Active", sheet_rating: 4.6, source: "Google Maps"}
+
+  # From my share-link list (not in the place-link list)
+  - url: "https://maps.app.goo.gl/uZka54omwssMBr9w5"
+    custom_params: {company: "Cilantro", branch: "Cilantro Zamalek", google_name: "Cilantro Zamalek", in_sheet: true, governorate: "Cairo", area: "Zamalek", status: "Active", sheet_rating: 4.7, source: "Google Maps"}
+
+  - url: "https://www.google.com/maps/place/Cilantro+Nile+Tower/data=!4m7!3m6!1s0x14584759567bab77:0xe593956a3faff607!8m2!3d30.0226365!4d31.2166425!16s%2Fg%2F11smlpfy62!19sChIJd6t7VllHWBQRB_avP2qVk-U?authuser=0&hl=en&g_ep=EgoyMDI2MTEyMi4wIJJjKgBIAVAD&rclk=1"
+    custom_params: {company: "Cilantro", branch: "Cilantro Nile Tower", google_name: "Cilantro Nile Tower", in_sheet: false, governorate: "Giza", area: "Nile City Tower, Corniche", status: "Active", sheet_rating: 3.6, source: "Google Maps"}
+
+  - url: "https://www.google.com/maps/place/Cilantro+Street+9/data=!4m7!3m6!1s0x145847f684b74a3d:0x3cdd92949b87dff0!8m2!3d29.9590664!4d31.2589736!16s%2Fg%2F1td8g8yg!19sChIJPUq3hPZHWBQR8N-Hm5SS3Tw?authuser=0&hl=en&g_ep=EgoyMDI2MTEyMi4wIJJjKgBIAVAD&rclk=1"
+    custom_params: {company: "Cilantro", branch: "Cilantro Road 9 Maadi", google_name: "Cilantro Street 9", in_sheet: true, governorate: "Cairo", area: "Maadi", status: "Active", sheet_rating: 4.3, source: "Google Maps"}
+
+  - url: "https://www.google.com/maps/place/Cilantro+Nasr/data=!4m7!3m6!1s0x145847f68fbd34f9:0x50dcde4d6a9855a3!8m2!3d29.9759634!4d31.2853619!16s%2Fg%2F1tdbt193!19sChIJ-TS9j_ZHWBQRo1WYak3e3FA?authuser=0&hl=en&g_ep=EgoyMDI2MTEyMi4wIJJjKgBIAVAD&rclk=1"
+    custom_params: {company: "Cilantro", branch: "Cilantro Maadi Nasr", google_name: "Cilantro Nasr", in_sheet: true, governorate: "Cairo", area: "Maadi", status: "Active", sheet_rating: 4.3, source: "Google Maps"}
+
+  - url: "https://www.google.com/maps/place/Cilantro+Degla+Maadi/data=!4m7!3m6!1s0x1458386d7cdbffff:0xe5361ee59fc83cca!8m2!3d29.9617295!4d31.2757186!16s%2Fg%2F11cmqwlctv!19sChIJ___bfG04WBQRyjzIn-UeNuU?authuser=0&hl=en&g_ep=EgoyMDI2MTEyMi4wIJJjKgBIAVAD&rclk=1"
+    custom_params: {company: "Cilantro", branch: "Cilantro Degla Maadi", google_name: "Cilantro Degla Maadi", in_sheet: false, governorate: "Cairo", area: "Maadi", status: "Active", sheet_rating: 4.6, source: "Google Maps"}
+
+  - url: "https://www.google.com/maps/place/Cilantro+Academy/data=!4m7!3m6!1s0x14583917241ea949:0x422b2bb9abcbc774!8m2!3d29.9721506!4d31.2753939!16s%2Fg%2F11sd_w3r3r!19sChIJSakeJBc5WBQRdMfLq7krK0I?authuser=0&hl=en&g_ep=EgoyMDI2MTEyMi4wIJJjKgBIAVAD&rclk=1"
+    custom_params: {company: "Cilantro", branch: "Cilantro Academy", google_name: "Cilantro Academy", in_sheet: false, governorate: "Cairo", area: "Maadi", status: "Active", sheet_rating: 3.9, source: "Google Maps"}
+
+  - url: "https://www.google.com/maps/place/Cilantro+Zahraa+El+Maadi/data=!4m7!3m6!1s0x145839ecc5108afd:0x8813d75c2bbdf52e!8m2!3d29.9616875!4d31.2968125!16s%2Fg%2F11x18dy2p9!19sChIJ_YoQxew5WBQRLvW9K1zXE4g?authuser=0&hl=en&g_ep=EgoyMDI2MTEyMi4wIJJjKgBIAVAD&rclk=1"
+    custom_params: {company: "Cilantro", branch: "Cilantro Zahraa El Maadi", google_name: "Cilantro Zahraa El Maadi", in_sheet: false, governorate: "Cairo", area: "Zahraa El Maadi", status: "Active", sheet_rating: 4.6, source: "Google Maps"}
+
+  - url: "https://www.google.com/maps/place/Cilantro+Mokattam/data=!4m7!3m6!1s0x145838b695a3bf09:0x4cf7629d325d1ae6!8m2!3d30.0149884!4d31.2811476!16s%2Fg%2F11b674jh_r!19sChIJCb-jlbY4WBQR5hpdMp1i90w?authuser=0&hl=en&g_ep=EgoyMDI2MTEyMi4wIJJjKgBIAVAD&rclk=1"
+    custom_params: {company: "Cilantro", branch: "Cilantro Mokattam", google_name: "Cilantro Mokattam", in_sheet: true, governorate: "Cairo", area: "Mokattam", status: "Active", sheet_rating: 4.2, source: "Google Maps"}
+
+  - url: "https://www.google.com/maps/place/Cilantro+Haram/data=!4m7!3m6!1s0x1458467cc6274ac7:0x991480fb31d6ddf9!8m2!3d30.0035035!4d31.1849526!16s%2Fg%2F11bz0b919n!19sChIJx0onxnxGWBQR-d3WMfuAFJk?authuser=0&hl=en&g_ep=EgoyMDI2MTEyMi4wIJJjKgBIAVAD&rclk=1"
+    custom_params: {company: "Cilantro", branch: "Cilantro Haram", google_name: "Cilantro Haram", in_sheet: true, governorate: "Giza", area: "Al Haram", status: "Active", sheet_rating: 3.9, source: "Google Maps"}
+
+  # ============ C. New Cairo / 5th Settlement / Shorouk / Madinaty ============
+  - url: "https://www.google.com/maps/place/Cilantro+-+CFC+Mall/data=!4m7!3m6!1s0x14583d0e5a8301dd:0xa25abd50c93c69cc!8m2!3d30.0279312!4d31.4077207!16s%2Fg%2F11j3qdlx26!19sChIJ3QGDWg49WBQRzGk8yVC9WqI?authuser=0&hl=en&g_ep=EgoyMDI2MTEyMi4wIJJjKgBIAVAD&rclk=1"
+    custom_params: {company: "Cilantro", branch: "Cilantro Cairo Festival City", google_name: "Cilantro - CFC Mall", in_sheet: true, governorate: "Cairo", area: "New Cairo", status: "Active", sheet_rating: 4.8, source: "Google Maps"}
+
+  - url: "https://www.google.com/maps/place/Cilantro+Total+90/data=!4m7!3m6!1s0x14583dece0a61175:0x4cb03695743d17e6!8m2!3d30.0171464!4d31.4321815!16s%2Fg%2F11fk1s3gpy!19sChIJdRGm4Ow9WBQR5hc9dJU2sEw?authuser=0&hl=en&g_ep=EgoyMDI2MTEyMi4wIJJjKgBIAVAD&rclk=1"
+    custom_params: {company: "Cilantro", branch: "Cilantro Total 90 Street", google_name: "Cilantro Total 90", in_sheet: true, governorate: "Cairo", area: "New Cairo", status: "Active", sheet_rating: 4.4, source: "Google Maps"}
+
+  - url: "https://www.google.com/maps/place/Cilantro+-+Downtown+Mall/data=!4m7!3m6!1s0x14583cefefe39e41:0xeb57e82ce49c911!8m2!3d30.0171858!4d31.4123559!16s%2Fg%2F11cpkvt7rl!19sChIJQZ7j7-88WBQREclJzoJ-tQ4?authuser=0&hl=en&g_ep=EgoyMDI2MTEyMi4wIJJjKgBIAVAD&rclk=1"
+    custom_params: {company: "Cilantro", branch: "Cilantro Downtown Mall", google_name: "Cilantro - Downtown Mall", in_sheet: true, governorate: "Cairo", area: "New Cairo", status: "Active", sheet_rating: 4.5, source: "Google Maps"}
+
+  - url: "https://www.google.com/maps/place/Cilantro+El+Rehab+Yard+Mall/data=!4m7!3m6!1s0x1458198e68c27e5b:0x2c529ae824b17cf5!8m2!3d30.0537882!4d31.4910941!16s%2Fg%2F11rm_xkh1l!19sChIJW37CaI4ZWBQR9XyxJOiaUiw?authuser=0&hl=en&g_ep=EgoyMDI2MTEyMi4wIJJjKgBIAVAD&rclk=1"
+    custom_params: {company: "Cilantro", branch: "Cilantro El Rehab Yard Mall", google_name: "Cilantro El Rehab Yard Mall", in_sheet: false, governorate: "Cairo", area: "El Rehab", status: "Active", sheet_rating: 4.5, source: "Google Maps"}
+
+  - url: "https://www.google.com/maps/place/Cilantro+ADNOC+5th+Settlement/data=!4m7!3m6!1s0x14583d6007f2e399:0x130c1dcd5c090c73!8m2!3d30.0053942!4d31.4386719!16s%2Fg%2F11zx08dxsb!19sChIJmePyB2A9WBQRcwwJXM0dDBM?authuser=0&hl=en&g_ep=EgoyMDI2MTEyMi4wIJJjKgBIAVAD&rclk=1"
+    custom_params: {company: "Cilantro", branch: "Cilantro ADNOC 5th Settlement", google_name: "Cilantro ADNOC 5th Settlement", in_sheet: false, governorate: "Cairo", area: "New Cairo / 5th Settlement", status: "Active", sheet_rating: 4.8, source: "Google Maps"}
+
+  - url: "https://www.google.com/maps/place/Cilantro+Vogue+S90/data=!4m7!3m6!1s0x145823981c78a263:0xec11448af885ca36!8m2!3d30.0260921!4d31.4946536!16s%2Fg%2F11nk7y7hsl!19sChIJY6J4HJgjWBQRNsqF-IpEEew?authuser=0&hl=en&g_ep=EgoyMDI2MTEyMi4wIJJjKgBIAVAD&rclk=1"
+    custom_params: {company: "Cilantro", branch: "Cilantro Vogue S90", google_name: "Cilantro Vogue S90", in_sheet: false, governorate: "Cairo", area: "New Cairo", status: "Active", sheet_rating: 4.9, source: "Google Maps"}
+
+  - url: "https://www.google.com/maps/place/Cilantro+Signature+Mall/data=!4m7!3m6!1s0x1458192b90cba661:0x12e335701cf3473a!8m2!3d30.0713138!4d31.4509761!16s%2Fg%2F11nvw5m2_1!19sChIJYabLkCsZWBQROkfzHHA14xI?authuser=0&hl=en&g_ep=EgoyMDI2MTEyMi4wIJJjKgBIAVAD&rclk=1"
+    custom_params: {company: "Cilantro", branch: "Cilantro Signature Mall", google_name: "Cilantro Signature Mall", in_sheet: false, governorate: "Cairo", area: "New Cairo", status: "Active", sheet_rating: 4.8, source: "Google Maps"}
+
+  - url: "https://www.google.com/maps/place/Cilantro+EastHill+Delta/data=!4m7!3m6!1s0x145823133871d09f:0x9095b7391aa317a!8m2!3d30.0278961!4d31.5210784!16s%2Fg%2F11zybhw9jx!19sChIJn9BxOBMjWBQRejGqkXNbCQk?authuser=0&hl=en&g_ep=EgoyMDI2MTEyMi4wIJJjKgBIAVAD&rclk=1"
+    custom_params: {company: "Cilantro", branch: "Cilantro EastHill Delta", google_name: "Cilantro EastHill Delta", in_sheet: false, governorate: "Cairo", area: "New Cairo", status: "Active", sheet_rating: 5.0, source: "Google Maps"}
+
+  - url: "https://www.google.com/maps/place/Cilantro+Queens+Royal/data=!4m7!3m6!1s0x14583df502155c91:0x4becbc2ae4b5e3a7!8m2!3d30.0196844!4d31.4359225!16s%2Fg%2F11sx1_tc9c!19sChIJkVwVAvU9WBQRp-O15Cq87Es?authuser=0&hl=en&g_ep=EgoyMDI2MTEyMi4wIJJjKgBIAVAD&rclk=1"
+    custom_params: {company: "Cilantro", branch: "Cilantro Queens Royal", google_name: "Cilantro Queens Royal", in_sheet: false, governorate: "Cairo", area: "New Cairo", status: "Active", sheet_rating: 4.4, source: "Google Maps"}
+
+  - url: "https://www.google.com/maps/place/Cilantro+Terrace+Mall+%28Shorouk+City%29/data=!4m7!3m6!1s0x14581dbed3d3a755:0x9f7783328c11f7ac!8m2!3d30.1511073!4d31.626902!16s%2Fg%2F11mdkcgz3j!19sChIJVafT074dWBQRrPcRjDKDd58?authuser=0&hl=en&g_ep=EgoyMDI2MTEyMi4wIJJjKgBIAVAD&rclk=1"
+    custom_params: {company: "Cilantro", branch: "Cilantro Terrace Mall (Shorouk City)", google_name: "Cilantro Terrace Mall (Shorouk City)", in_sheet: false, governorate: "Cairo", area: "Shorouk City", status: "Active", sheet_rating: 4.8, source: "Google Maps"}
+
+  - url: "https://www.google.com/maps/place/Cilantro+Open+Air+Mall/data=!4m7!3m6!1s0x1457f7053b831461:0x32222eef6f88a002!8m2!3d30.1077231!4d31.6294922!16s%2Fg%2F11zx0ccg_t!19sChIJYRSDOwX3VxQRAqCIb-8uIjI?authuser=0&hl=en&g_ep=EgoyMDI2MTEyMi4wIJJjKgBIAVAD&rclk=1"
+    custom_params: {company: "Cilantro", branch: "Cilantro Open Air Mall", google_name: "Cilantro Open Air Mall", in_sheet: false, governorate: "Cairo", area: "Shorouk City", status: "Active", sheet_rating: 4.9, source: "Google Maps"}
+
+  - url: "https://www.google.com/maps/place/Cilantro+Strip+Madinaty/data=!4m7!3m6!1s0x1457f535e03cc10f:0x7c45cda4a0914d66!8m2!3d30.0724397!4d31.6451253!16s%2Fg%2F11zfl9jg49!19sChIJD8E84DX1VxQRZk2RoKTNRXw?authuser=0&hl=en&g_ep=EgoyMDI2MTEyMi4wIJJjKgBIAVAD&rclk=1"
+    custom_params: {company: "Cilantro", branch: "Cilantro Strip Madinaty", google_name: "Cilantro Strip Madinaty", in_sheet: false, governorate: "Cairo", area: "Madinaty", status: "Active", sheet_rating: 4.8, source: "Google Maps"}
+
+  # ============ D. Giza west: 6th of October / Sheikh Zayed / Dahshur Rd ============
+  - url: "https://www.google.com/maps/place/Cilantro+Taqa+New+Giza/data=!4m7!3m6!1s0x14585b61e3f68287:0xc3f6e86ac53fc07!8m2!3d30.0389686!4d31.0588585!16s%2Fg%2F11j4pm8mw5!19sChIJh4L242FbWBQRB_xTrIZuPww?authuser=0&hl=en&g_ep=EgoyMDI2MTEyMi4wIJJjKgBIAVAD&rclk=1"
+    custom_params: {company: "Cilantro", branch: "Cilantro Taqa New Giza", google_name: "Cilantro Taqa New Giza", in_sheet: true, governorate: "Giza", area: "Kerdasa / New Giza", status: "Active", sheet_rating: 4.6, source: "Google Maps"}
+
+  - url: "https://www.google.com/maps/place/Cilantro+HyperOne/data=!4m7!3m6!1s0x14585a4337091129:0x834374c71a9f5c52!8m2!3d30.0306794!4d31.0214403!16s%2Fg%2F11c1334n7t!19sChIJKREJN0NaWBQRUlyfGsd0Q4M?authuser=0&hl=en&g_ep=EgoyMDI2MTEyMi4wIJJjKgBIAVAD&rclk=1"
+    custom_params: {company: "Cilantro", branch: "Cilantro Hyper One", google_name: "Cilantro HyperOne", in_sheet: true, governorate: "Giza", area: "Sheikh Zayed", status: "Active", sheet_rating: 4.2, source: "Google Maps"}
+
+  - url: "https://www.google.com/maps/place/Cilantro+Family+Mall/data=!4m7!3m6!1s0x145857764cb5b093:0xbee6aabf62ea1104!8m2!3d29.9770058!4d30.9535667!16s%2Fg%2F11zx77j5l9!19sChIJk7C1THZXWBQRBBHqYr-q5r4?authuser=0&hl=en&g_ep=EgoyMDI2MTEyMi4wIJJjKgBIAVAD&rclk=1"
+    custom_params: {company: "Cilantro", branch: "Cilantro Family Mall", google_name: "Cilantro Family Mall", in_sheet: true, governorate: "Giza", area: "6th of October", status: "Active", sheet_rating: 5.0, source: "Google Maps"}
+
+  # VERIFY: same coordinates as Family Mall (29.9770, 30.9536) but a different
+  # Google place ID -> probably a second/duplicate listing of Family Mall.
+  - url: "https://www.google.com/maps/place/Cilantro/data=!4m7!3m6!1s0x145856e355dfe14d:0xce349195b262176b!8m2!3d29.9769904!4d30.9535664!16s%2Fg%2F11c1v1tq23!19sChIJTeHfVeNWWBQRaxdispWRNM4?authuser=0&hl=en&g_ep=EgoyMDI2MTEyMi4wIJJjKgBIAVAD&rclk=1"
+    custom_params: {company: "Cilantro", branch: "Cilantro Family Mall (2nd listing)", google_name: "Cilantro", in_sheet: false, governorate: "Giza", area: "6th of October", status: "Active", sheet_rating: 4.2, source: "Google Maps"}
+
+  - url: "https://www.google.com/maps/place/Cilantro+October+Plaza/data=!4m7!3m6!1s0x1458574a83d6bf99:0x566839e13ead063!8m2!3d29.9695514!4d30.939485!16s%2Fg%2F11vy7k23rw!19sChIJmb_Wg0pXWBQRY9DqE56DZgU?authuser=0&hl=en&g_ep=EgoyMDI2MTEyMi4wIJJjKgBIAVAD&rclk=1"
+    custom_params: {company: "Cilantro", branch: "Cilantro October Plaza", google_name: "Cilantro October Plaza", in_sheet: false, governorate: "Giza", area: "6th of October", status: "Active", sheet_rating: 4.4, source: "Google Maps"}
+
+  # VERIFY: Google name is just "Cilantro" (Shaarawy, 6th of October), rating 4.7
+  # -> possibly the sheet's "Cilantro Taqa West Somid" (also 4.7).
+  - url: "https://www.google.com/maps/place/Cilantro/data=!4m7!3m6!1s0x145857c87da734af:0xd64c7b758bbdf394!8m2!3d29.9859607!4d30.9593717!16s%2Fg%2F11l2rgvtnl!19sChIJrzSnfchXWBQRlPO9i3V7TNY?authuser=0&hl=en&g_ep=EgoyMDI2MTEyMi4wIJJjKgBIAVAD&rclk=1"
+    custom_params: {company: "Cilantro", branch: "Cilantro Shaarawy (6th of October)", google_name: "Cilantro", in_sheet: false, governorate: "Giza", area: "6th of October", status: "Active", sheet_rating: 4.7, source: "Google Maps"}
+
+  - url: "https://www.google.com/maps/place/Cilantro+Ahram+Mall/data=!4m7!3m6!1s0x14584f07425106e7:0xda6e16049b84bdb1!8m2!3d29.9703942!4d31.1001069!16s%2Fg%2F11llgpwgt9!19sChIJ5wZRQgdPWBQRsb2EmwQWbto?authuser=0&hl=en&g_ep=EgoyMDI2MTEyMi4wIJJjKgBIAVAD&rclk=1"
+    custom_params: {company: "Cilantro", branch: "Cilantro Ahram Mall", google_name: "Cilantro Ahram Mall", in_sheet: false, governorate: "Giza", area: "Ahram Gardens", status: "Active", sheet_rating: 4.3, source: "Google Maps"}
+
+  - url: "https://www.google.com/maps/place/Cilantro+Wadi+Degla+Club/data=!4m7!3m6!1s0x145847ba4fe8f1d7:0xae2d4e49fb0d9235!8m2!3d29.9747393!4d31.007827!16s%2Fg%2F11l1dc9drm!19sChIJ1_HoT7pHWBQRNZIN-0lOLa4?authuser=0&hl=en&g_ep=EgoyMDI2MTEyMi4wIJJjKgBIAVAD&rclk=1"
+    custom_params: {company: "Cilantro", branch: "Cilantro Wadi Degla Club", google_name: "Cilantro Wadi Degla Club", in_sheet: false, governorate: "Giza", area: "Wadi Degla Club", status: "Active", sheet_rating: 4.8, source: "Google Maps"}
+
+  - url: "https://www.google.com/maps/place/Cilantro+Wady+Degla+Club/data=!4m7!3m6!1s0x145857eb46d0ecdb:0x64b9f90124627262!8m2!3d29.9652173!4d30.9633961!16s%2Fg%2F11fd4p2hjm!19sChIJ2-zQRutXWBQRYnJiJAH5uWQ?authuser=0&hl=en&g_ep=EgoyMDI2MTEyMi4wIJJjKgBIAVAD&rclk=1"
+    custom_params: {company: "Cilantro", branch: "Cilantro Wady Degla Club (6th of October)", google_name: "Cilantro Wady Degla Club", in_sheet: false, governorate: "Giza", area: "6th of October", status: "Active", sheet_rating: 4.8, source: "Google Maps"}
+
+  - url: "https://www.google.com/maps/place/Cilantro+SODIC/data=!4m7!3m6!1s0x14585910240e4707:0x9f47054f8d100492!8m2!3d30.0759492!4d30.9496514!16s%2Fg%2F11qpxqxs7r!19sChIJB0cOJBBZWBQRkgQQjU8FR58?authuser=0&hl=en&g_ep=EgoyMDI2MTEyMi4wIJJjKgBIAVAD&rclk=1"
+    custom_params: {company: "Cilantro", branch: "Cilantro SODIC", google_name: "Cilantro SODIC", in_sheet: false, governorate: "Giza", area: "Sheikh Zayed", status: "Active", sheet_rating: 4.6, source: "Google Maps"}
+
+  - url: "https://www.google.com/maps/place/Cilantro+Cafe+M.U.S.T/data=!4m7!3m6!1s0x14585739e002234f:0x4b53a7d7631f3d35!8m2!3d29.9945892!4d30.9673178!16s%2Fg%2F11j09_dkk4!19sChIJTyMC4DlXWBQRNT0fY9enU0s?authuser=0&hl=en&g_ep=EgoyMDI2MTEyMi4wIJJjKgBIAVAD&rclk=1"
+    custom_params: {company: "Cilantro", branch: "Cilantro Cafe M.U.S.T", google_name: "Cilantro Cafe M.U.S.T", in_sheet: false, governorate: "Giza", area: "6th of October (M.U.S.T University)", status: "Active", sheet_rating: 4.6, source: "Google Maps"}
+
+  - url: "https://www.google.com/maps/place/Cilantro+Rofayda/data=!4m7!3m6!1s0x14585b883bf03011:0xd87cb8a6ee17880f!8m2!3d30.0220756!4d31.0064468!16s%2Fg%2F11q7zgk8qz!19sChIJETDwO4hbWBQRD4gX7qa4fNg?authuser=0&hl=en&g_ep=EgoyMDI2MTEyMi4wIJJjKgBIAVAD&rclk=1"
+    custom_params: {company: "Cilantro", branch: "Cilantro Rofayda", google_name: "Cilantro Rofayda", in_sheet: false, governorate: "Giza", area: "Sheikh Zayed (Rofayda Hospital)", status: "Active", sheet_rating: 4.0, source: "Google Maps"}
+
+  - url: "https://www.google.com/maps/place/Cilantro+Smart+Village/data=!4m7!3m6!1s0x14585b9a674f89e9:0xcc978215df85b3fc!8m2!3d30.0798256!4d31.0136959!16s%2Fg%2F11sw60chq6!19sChIJ6YlPZ5pbWBQR_LOF3xWCl8w?authuser=0&hl=en&g_ep=EgoyMDI2MTEyMi4wIJJjKgBIAVAD&rclk=1"
+    custom_params: {company: "Cilantro", branch: "Cilantro Smart Village", google_name: "Cilantro Smart Village", in_sheet: false, governorate: "Giza", area: "Smart Village", status: "Active", sheet_rating: 3.9, source: "Google Maps"}
+
+  - url: "https://www.google.com/maps/place/Cilantro+Dar+El+Fouad/data=!4m7!3m6!1s0x145851ba0ec1e883:0x3d7074bdb3dd097!8m2!3d29.9977672!4d30.9667934!16s%2Fg%2F11v5b2l6kd!19sChIJg-jBDrpRWBQRl9A920sH1wM?authuser=0&hl=en&g_ep=EgoyMDI2MTEyMi4wIJJjKgBIAVAD&rclk=1"
+    custom_params: {company: "Cilantro", branch: "Cilantro Dar El Fouad", google_name: "Cilantro Dar El Fouad", in_sheet: false, governorate: "Giza", area: "6th of October (Dar El Fouad)", status: "Active", sheet_rating: 3.8, source: "Google Maps"}
+
+  # VERIFY: Google name is just "Cilantro" (Cairo-Alexandria Desert Road), 3.8
+  - url: "https://www.google.com/maps/place/Cilantro/data=!4m7!3m6!1s0x1458452c498775d1:0x3200188ec867e008!8m2!3d30.0164834!4d31.1001823!16s%2Fg%2F1v3wh1gb!19sChIJ0XWHSSxFWBQRCOBnyI4YADI?authuser=0&hl=en&g_ep=EgoyMDI2MTEyMi4wIJJjKgBIAVAD&rclk=1"
+    custom_params: {company: "Cilantro", branch: "Cilantro Cairo-Alex Desert Rd", google_name: "Cilantro", in_sheet: false, governorate: "Giza", area: "Cairo-Alexandria Desert Road", status: "Active", sheet_rating: 3.8, source: "Google Maps"}
+
+  # ============ E. Alexandria / North Coast ============
+  # Google name is just "Cilantro" (Gleem / 6 Arbaa) = sheet's Gleem
+  - url: "https://www.google.com/maps/place/Cilantro/data=!4m7!3m6!1s0x14f5c517ae74a5a9:0x8a9640900b42ccc6!8m2!3d31.2384!4d29.9617288!16s%2Fg%2F11hdjhnjg0!19sChIJqaV0rhfF9RQRxsxCC5BAloo?authuser=0&hl=en&g_ep=EgoyMDI2MTEyMi4wIJJjKgBIAVAD&rclk=1"
+    custom_params: {company: "Cilantro", branch: "Cilantro Gleem", google_name: "Cilantro", in_sheet: true, governorate: "Alexandria", area: "Gleem / El Raml", status: "Active", sheet_rating: 4.4, source: "Google Maps"}
+
+  # From my share-link list (not in the place-link list)
+  - url: "https://maps.app.goo.gl/riGvX1grqPaCkZp38"
+    custom_params: {company: "Cilantro", branch: "Cilantro Alex Library", google_name: "Cilantro Alex Library", in_sheet: true, governorate: "Alexandria", area: "Al Azaritah / Shatby", status: "Active", sheet_rating: 4.4, source: "Google Maps"}
+
+  - url: "https://www.google.com/maps/place/Cilantro+San+Stefano/data=!4m7!3m6!1s0x14f5c5c8570df745:0x185b5055e9a5eb99!8m2!3d31.2451506!4d29.9670446!16s%2Fg%2F11zxv7rzqj!19sChIJRfcNV8jF9RQRmeul6VVQWxg?authuser=0&hl=en&g_ep=EgoyMDI2MTEyMi4wIJJjKgBIAVAD&rclk=1"
+    custom_params: {company: "Cilantro", branch: "Cilantro San Stefano", google_name: "Cilantro San Stefano", in_sheet: false, governorate: "Alexandria", area: "San Stefano", status: "Active", sheet_rating: 5.0, source: "Google Maps"}
+
+  - url: "https://www.google.com/maps/place/Cilantro+AAST/data=!4m7!3m6!1s0x14f5d1842344b205:0x79f27dbc44dbe640!8m2!3d31.3112213!4d30.0654763!16s%2Fg%2F11gr5y2hl5!19sChIJBbJEI4TR9RQRQObbRLx98nk?authuser=0&hl=en&g_ep=EgoyMDI2MTEyMi4wIJJjKgBIAVAD&rclk=1"
+    custom_params: {company: "Cilantro", branch: "Cilantro AAST", google_name: "Cilantro AAST", in_sheet: false, governorate: "Alexandria", area: "AAST (Abu Qir)", status: "Active", sheet_rating: 4.8, source: "Google Maps"}
+
+  - url: "https://www.google.com/maps/place/Cilantro+caf%C3%A9/data=!4m7!3m6!1s0x14f5c54be6cbce7f:0x572e47eeda03120e!8m2!3d31.2258491!4d29.9490942!16s%2Fg%2F11pxnd0hc3!19sChIJf87L5kvF9RQRDhID2u5HLlc?authuser=0&hl=en&g_ep=EgoyMDI2MTEyMi4wIJJjKgBIAVAD&rclk=1"
+    custom_params: {company: "Cilantro", branch: "Cilantro Cafe Abou Quer", google_name: "Cilantro café", in_sheet: false, governorate: "Alexandria", area: "Abou Quer", status: "Active", sheet_rating: 4.1, source: "Google Maps"}
+
+  # VERIFY governorate: coordinates (30.82, 29.17) are on the North Coast
+  - url: "https://www.google.com/maps/place/Cilantro+Coffee/data=!4m7!3m6!1s0x145f8fe2cb5e82c1:0x3a3d57fccbcea7e7!8m2!3d30.8223138!4d29.1718093!16s%2Fg%2F11s55fgzhx!19sChIJwYJey-KPXxQR56fOy_xXPTo?authuser=0&hl=en&g_ep=EgoyMDI2MTEyMi4wIJJjKgBIAVAD&rclk=1"
+    custom_params: {company: "Cilantro", branch: "Cilantro Coffee (North Coast)", google_name: "Cilantro Coffee", in_sheet: false, governorate: "North Coast", area: "North Coast", status: "Active", sheet_rating: 4.2, source: "Google Maps"}
+
+  # ============ F. Upper Egypt ============
+  # Google name is just "Cilantro" (Asyut) = sheet's Cilantro Asyut
+  - url: "https://www.google.com/maps/place/Cilantro/data=!4m7!3m6!1s0x14450bf4fe434199:0x9be10c62d0174e48!8m2!3d27.1890594!4d31.1912327!16s%2Fg%2F11cmwtck33!19sChIJmUFD_vQLRRQRSE4X0GIM4Zs?authuser=0&hl=en&g_ep=EgoyMDI2MTEyMi4wIJJjKgBIAVAD&rclk=1"
+    custom_params: {company: "Cilantro", branch: "Cilantro Asyut", google_name: "Cilantro", in_sheet: true, governorate: "Assiut", area: "El Fateh / Al Hamraa", status: "Active", sheet_rating: 4.2, source: "Google Maps"}
+
+  # Permanently closed - keep for historical reviews; filter by status in Power BI
+  - url: "https://www.google.com/maps/place/Cilantro+aswan+branch/data=!4m7!3m6!1s0x1436654a26b8c99b:0x724b7b841fbacc8b!8m2!3d24.0973483!4d32.8983135!16s%2Fg%2F11v9r5v_p_!19sChIJm8m4JkplNhQRi8y6H4R7S3I?authuser=0&hl=en&g_ep=EgoyMDI2MTEyMi4wIJJjKgBIAVAD&rclk=1"
+    custom_params: {company: "Cilantro", branch: "Cilantro Aswan", google_name: "Cilantro aswan branch", in_sheet: true, governorate: "Aswan", area: "Aswan Corniche", status: "Permanently Closed", sheet_rating: 3.9, source: "Google Maps"}

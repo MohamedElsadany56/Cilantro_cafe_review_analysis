@@ -1,0 +1,11 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/gitIntegration/platformProperties/2.0.0/schema.json",
+  "metadata": {
+    "type": "SemanticModel",
+    "displayName": "Cilantro_Reviews"
+  },
+  "config": {
+    "version": "2.0",
+    "logicalId": "01d8c4de-ca04-4fd9-915c-8fce5dc8fbd0"
+  }
+}

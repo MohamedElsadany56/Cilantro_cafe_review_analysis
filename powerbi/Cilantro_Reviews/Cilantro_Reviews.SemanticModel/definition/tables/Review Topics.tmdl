@@ -1,0 +1,57 @@
+table 'Review Topics'
+	lineageTag: af90110b-5474-4873-80f6-1b2efa6c0396
+
+	/// Comments mentioning the topic.
+	measure Mentions = COUNTROWS ( 'Review Topics' )
+		formatString: #,##0
+		lineageTag: 5ec48b92-4538-424b-a24e-2e269b342e12
+
+	/// Negative comments mentioning the topic.
+	measure 'Negative Mentions' = CALCULATE ( COUNTROWS ( 'Review Topics' ), Reviews[Sentiment] = "negative" )
+		formatString: #,##0
+		lineageTag: 620675ed-5856-484a-9f0d-deb12595a3b2
+
+	/// Share of comments on the topic that are negative.
+	measure '% Negative Mentions' = DIVIDE ( [Negative Mentions], [Mentions] )
+		formatString: 0%
+		lineageTag: 415f0ce1-299f-4850-be19-66652674b589
+
+	/// Negative comments on the topic per 100 written comments.
+	measure 'Complaints per 100 Comments' = DIVIDE ( [Negative Mentions], [Comments] ) * 100
+		formatString: 0.0
+		lineageTag: bd5051be-0946-42a3-841c-ff5d1f9309ca
+
+	column 'Review ID'
+		dataType: string
+		isHidden
+		lineageTag: 294b7a2d-3628-47dc-b700-cec45e6d2f79
+		summarizeBy: none
+		sourceColumn: Review ID
+
+		annotation SummarizationSetBy = User
+
+	column Topic
+		dataType: string
+		lineageTag: 6e0e3a7e-374f-4b80-85e1-35640cfdaa1c
+		summarizeBy: none
+		sourceColumn: Topic
+
+		annotation SummarizationSetBy = User
+
+	partition 'Review Topics' = m
+		mode: import
+		source =
+				let
+					Source = Csv.Document(File.Contents(DataFolder & "review_topics.csv"), [Delimiter = ",", Columns = 2, Encoding = 65001, QuoteStyle = QuoteStyle.Csv]),
+					Promoted = Table.PromoteHeaders(Source, [PromoteAllScalars = true]),
+					Blanks = Promoted,
+					Renamed = Table.RenameColumns(Blanks, {{"review_id", "Review ID"}, {"topic", "Topic"}}),
+					Typed = Table.TransformColumnTypes(Renamed, {
+						{"Review ID", type text},
+						{"Topic", type text}
+					}, "en-US")
+				in
+					Typed
+
+	annotation PBI_ResultType = Table
+

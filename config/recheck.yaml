@@ -1,0 +1,41 @@
+# Re-scrape only the two failed places, reviews from 2025-01-01 onward.
+# Run (from google-reviews-scraper-pro/): python start.py --config ../config/recheck.yaml
+# Same database as the main run, so new reviews merge with existing data.
+
+headless: false                 # visible Chrome so I can watch it; true works once it is stable
+sort_by: "newest"
+browser_profile_dir: "~/.google-reviews-scraper/browser-profile"
+
+scrape_mode: "full"
+stop_threshold: 0
+max_reviews: 0
+max_scroll_attempts: 1000
+scroll_idle_limit: 15
+
+db_path: "../data/raw/cilantro_reviews.db"   # paths are relative to the scraper folder
+convert_dates: true
+download_images: false
+use_mongodb: false
+use_s3: false
+replace_urls: false
+
+backup_to_json: true
+json_path: "../data/raw/cilantro_recheck.json"   # separate file so it does not overwrite the main JSON
+
+log_level: "INFO"
+log_dir: "logs"
+
+resilience:
+  retry_on_session_death: 2
+  retry_backoff_base_seconds: 3
+  rate_limit_cooldown_seconds: 120
+
+# Only reviews from 2025-01-01 onward. Google dates are relative (approximate),
+# so reviews near the boundary may land on either side; filter exactly in pandas later.
+date_filter:
+  after: "2025-01-01"
+  mode: "early_stop"
+  on_unparseable_date: "include"
+businesses:
+  - url: "https://www.google.com/maps/place/zzqxv/@30.142886,31.4016171,17z/data=!4m18!1m9!3m8!1s0x145817d8af3cb11d:0xcc6cecef4674e3ff!2sCilantro+Mobil+Gesr+El+Seuez!8m2!3d30.1428814!4d31.404192!9m1!1b1!16s%2Fg%2F11v459hrgb!3m7!1s0x145817d8af3cb11d:0xcc6cecef4674e3ff!8m2!3d30.1428814!4d31.404192!9m1!1b1!16s%2Fg%2F11v459hrgb?entry=ttu&g_ep=EgoyMDI2MTEyMi4wIKXMDSoASAFQAw%3D%3D"
+    custom_params: {company: "Cilantro", branch: "Cilantro Mobil Gesr Suez", governorate: "Cairo", area: "El Nozha / Gesr El Suez", status: "Active", source: "Google Maps"}

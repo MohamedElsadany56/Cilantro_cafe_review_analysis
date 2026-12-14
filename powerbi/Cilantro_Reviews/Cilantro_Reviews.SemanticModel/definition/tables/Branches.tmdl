@@ -1,0 +1,198 @@
+table Branches
+	lineageTag: ad2f0133-9798-4135-8769-d126826adfa1
+
+	/// Number of branches.
+	measure 'Branches Count' = COUNTROWS ( Branches )
+		formatString: 0
+		lineageTag: b0efaf5f-3cbf-4078-87e6-eaf7d1e0a60b
+
+	column Branch
+		dataType: string
+		isKey
+		lineageTag: 161c73dd-e19b-4a7c-8092-6259ec15fd36
+		summarizeBy: none
+		sourceColumn: Branch
+
+		annotation SummarizationSetBy = User
+
+	column 'Branch Name'
+		dataType: string
+		lineageTag: 657e49d8-225a-471c-bfc7-712a6d2ac607
+		summarizeBy: none
+		sourceColumn: Branch Name
+
+		annotation SummarizationSetBy = User
+
+	column 'Branch Type'
+		dataType: string
+		lineageTag: 22adcbd0-afb6-4983-b97f-5d9c60664a4c
+		summarizeBy: none
+		sourceColumn: Branch Type
+
+		annotation SummarizationSetBy = User
+
+	column Governorate
+		dataType: string
+		lineageTag: a8a3e27a-8427-430d-8940-0e2eaaa004be
+		dataCategory: StateOrProvince
+		summarizeBy: none
+		sourceColumn: Governorate
+
+		annotation SummarizationSetBy = User
+
+	column Area
+		dataType: string
+		lineageTag: 983de0f6-ae36-4d1f-8ae4-8a1445a827c9
+		summarizeBy: none
+		sourceColumn: Area
+
+		annotation SummarizationSetBy = User
+
+	column Status
+		dataType: string
+		lineageTag: 3b9ae325-b224-42f5-9104-0eac70fd596a
+		summarizeBy: none
+		sourceColumn: Status
+
+		annotation SummarizationSetBy = User
+
+	column 'In Official Map'
+		dataType: string
+		lineageTag: 44ef6a42-33af-45e6-9857-b0d42c1831df
+		summarizeBy: none
+		sourceColumn: In Official Map
+
+		annotation SummarizationSetBy = User
+
+	column 'Sheet Rating'
+		dataType: double
+		formatString: 0.0
+		lineageTag: 2a4d0b9d-a638-42b4-857d-a48eff2201c7
+		summarizeBy: none
+		sourceColumn: Sheet Rating
+
+		annotation SummarizationSetBy = User
+
+	column Latitude
+		dataType: double
+		lineageTag: e791dbeb-5e1a-43da-a087-b06ca736c7d7
+		dataCategory: Latitude
+		summarizeBy: none
+		sourceColumn: Latitude
+
+		annotation SummarizationSetBy = User
+
+	column Longitude
+		dataType: double
+		lineageTag: 1a678059-8216-49d1-a3bd-635ac93cb010
+		dataCategory: Longitude
+		summarizeBy: none
+		sourceColumn: Longitude
+
+		annotation SummarizationSetBy = User
+
+	column 'Reviews Prev Year'
+		dataType: double
+		formatString: #,##0
+		lineageTag: ed3be043-bbf6-4b12-aeb8-a005086d2f2d
+		summarizeBy: none
+		sourceColumn: Reviews Prev Year
+
+		annotation SummarizationSetBy = User
+
+	column 'Reviews Last 12m'
+		dataType: double
+		formatString: #,##0
+		lineageTag: d606db80-9936-4610-94ee-3bd5ac49e6bf
+		summarizeBy: none
+		sourceColumn: Reviews Last 12m
+
+		annotation SummarizationSetBy = User
+
+	column 'Avg Rating Prev Year (file)'
+		dataType: double
+		isHidden
+		formatString: 0.00
+		lineageTag: 5a680b06-e412-4fdd-a3ba-5f996b87155f
+		summarizeBy: none
+		sourceColumn: Avg Rating Prev Year (file)
+
+		annotation SummarizationSetBy = User
+
+	column 'Avg Rating Last 12m (file)'
+		dataType: double
+		isHidden
+		formatString: 0.00
+		lineageTag: 5b65df2e-1bd5-4832-9c2e-cbf0c5af2136
+		summarizeBy: none
+		sourceColumn: Avg Rating Last 12m (file)
+
+		annotation SummarizationSetBy = User
+
+	column 'Rating Change (file)'
+		dataType: double
+		isHidden
+		formatString: +0.00;-0.00;0.00
+		lineageTag: bf860360-a794-49aa-aa77-3965fa5f3e4e
+		summarizeBy: none
+		sourceColumn: Rating Change (file)
+
+		annotation SummarizationSetBy = User
+
+	column Trend
+		dataType: string
+		lineageTag: c5d59ef0-554a-4145-aecf-9752b6111ea9
+		summarizeBy: none
+		sourceColumn: Trend
+
+		annotation SummarizationSetBy = User
+
+	column Reliable
+		dataType: boolean
+		lineageTag: d1ee9dce-909b-4291-a246-2f819fda631a
+		summarizeBy: none
+		sourceColumn: Reliable
+
+		annotation SummarizationSetBy = User
+
+	column 'Top Complaint'
+		dataType: string
+		lineageTag: 4b1f214f-0e07-4fb5-8644-42e8e56243a7
+		summarizeBy: none
+		sourceColumn: Top Complaint
+
+		annotation SummarizationSetBy = User
+
+	partition Branches = m
+		mode: import
+		source =
+				let
+					Source = Csv.Document(File.Contents(DataFolder & "branches.csv"), [Delimiter = ",", Columns = 18, Encoding = 65001, QuoteStyle = QuoteStyle.Csv]),
+					Promoted = Table.PromoteHeaders(Source, [PromoteAllScalars = true]),
+					Blanks = Table.ReplaceValue(Promoted, "", null, Replacer.ReplaceValue, {"sheet_rating", "latitude", "longitude", "reviews_prev_year", "reviews_last_12m", "avg_prev_year", "avg_last_12m", "rating_change"}),
+					Renamed = Table.RenameColumns(Blanks, {{"branch", "Branch"}, {"short_name", "Branch Name"}, {"branch_type", "Branch Type"}, {"governorate", "Governorate"}, {"area", "Area"}, {"status", "Status"}, {"in_official_map", "In Official Map"}, {"sheet_rating", "Sheet Rating"}, {"latitude", "Latitude"}, {"longitude", "Longitude"}, {"reviews_prev_year", "Reviews Prev Year"}, {"reviews_last_12m", "Reviews Last 12m"}, {"avg_prev_year", "Avg Rating Prev Year (file)"}, {"avg_last_12m", "Avg Rating Last 12m (file)"}, {"rating_change", "Rating Change (file)"}, {"trend", "Trend"}, {"reliable", "Reliable"}, {"top_complaint", "Top Complaint"}}),
+					Typed = Table.TransformColumnTypes(Renamed, {
+						{"Branch", type text},
+						{"Branch Name", type text},
+						{"Branch Type", type text},
+						{"Governorate", type text},
+						{"Area", type text},
+						{"Status", type text},
+						{"In Official Map", type text},
+						{"Sheet Rating", type number},
+						{"Latitude", type number},
+						{"Longitude", type number},
+						{"Reviews Prev Year", type number},
+						{"Reviews Last 12m", type number},
+						{"Avg Rating Prev Year (file)", type number},
+						{"Avg Rating Last 12m (file)", type number},
+						{"Rating Change (file)", type number},
+						{"Trend", type text},
+						{"Reliable", type logical},
+						{"Top Complaint", type text}
+					}, "en-US")
+				in
+					Typed
+
+	annotation PBI_ResultType = Table
+

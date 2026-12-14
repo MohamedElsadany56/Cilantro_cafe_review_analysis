@@ -1,0 +1,6 @@
+/// Folder holding reviews.csv, branches.csv and review_topics.csv (ends with a backslash)
+expression DataFolder = "E:\Projects\Github\Cilantro_cafe_review_analysis\powerbi\data\" meta [IsParameterQuery=true, Type="Text", IsParameterQueryRequired=true]
+	lineageTag: 5b354e9e-d033-49cc-86f7-1d84c33c5b65
+
+	annotation PBI_ResultType = Text
+

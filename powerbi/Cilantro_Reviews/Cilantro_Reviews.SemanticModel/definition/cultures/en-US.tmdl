@@ -1,0 +1,116 @@
+cultureInfo en-US
+
+	linguisticMetadata =
+			{
+			  "Version": "2.0.0",
+			  "Language": "en-US",
+			  "Entities": {
+			    "reviews.avg_rating": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "Reviews",
+			          "ConceptualProperty": "Avg Rating"
+			        }
+			      },
+			      "State": "Generated",
+			      "Terms": [
+			        {
+			          "Average rating": {
+			            "State": "Suggested",
+			            "Source": {
+			              "Type": "External",
+			              "Agent": "PowerBI.VisualColumnRename"
+			            },
+			            "Weight": 0.9
+			          }
+			        }
+			      ]
+			    },
+			    "reviews.review_count": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "Reviews",
+			          "ConceptualProperty": "Review Count"
+			        }
+			      },
+			      "State": "Generated",
+			      "Terms": [
+			        {
+			          "Reviews": {
+			            "State": "Suggested",
+			            "Source": {
+			              "Type": "External",
+			              "Agent": "PowerBI.VisualColumnRename"
+			            },
+			            "Weight": 0.9
+			          }
+			        }
+			      ]
+			    },
+			    "reviews.column12_stars": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "Reviews",
+			          "ConceptualProperty": "% 1-2 Stars"
+			        }
+			      },
+			      "State": "Generated",
+			      "Terms": [
+			        {
+			          "1–2 star reviews": {
+			            "State": "Suggested",
+			            "Source": {
+			              "Type": "External",
+			              "Agent": "PowerBI.VisualColumnRename"
+			            },
+			            "Weight": 0.9
+			          }
+			        }
+			      ]
+			    },
+			    "reviews.negative_comments": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "Reviews",
+			          "ConceptualProperty": "% Negative Comments"
+			        }
+			      },
+			      "State": "Generated",
+			      "Terms": [
+			        {
+			          "Negative comments": {
+			            "State": "Suggested",
+			            "Source": {
+			              "Type": "External",
+			              "Agent": "PowerBI.VisualColumnRename"
+			            },
+			            "Weight": 0.9
+			          }
+			        }
+			      ]
+			    },
+			    "reviews.declining_branches": {
+			      "Definition": {
+			        "Binding": {
+			          "ConceptualEntity": "Reviews",
+			          "ConceptualProperty": "Declining Branches"
+			        }
+			      },
+			      "State": "Generated",
+			      "Terms": [
+			        {
+			          "Declining branches": {
+			            "State": "Suggested",
+			            "Source": {
+			              "Type": "External",
+			              "Agent": "PowerBI.VisualColumnRename"
+			            },
+			            "Weight": 0.9
+			          }
+			        }
+			      ]
+			    }
+			  }
+			}
+		contentType: json
+

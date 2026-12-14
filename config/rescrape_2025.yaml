@@ -1,0 +1,53 @@
+# Re-scrape 4 branches whose 2025+ reviews are incomplete (first scrape stopped early).
+# Run (from google-reviews-scraper-pro/): python start.py --config ../config/rescrape_2025.yaml
+# Same database, so new reviews merge with what's there (no duplicates).
+# URLs use a nonsense place name (zzqxv) so the scraper's name search can't jump to a
+# similar listing (e.g. 'Cilantro New Sheraton'); the place ID decides.
+
+headless: false                 # visible Chrome so I can watch it; true works once it is stable
+sort_by: "newest"
+browser_profile_dir: "~/.google-reviews-scraper/browser-profile"
+
+scrape_mode: "full"
+stop_threshold: 0
+max_reviews: 0
+max_scroll_attempts: 1000
+scroll_idle_limit: 15
+
+db_path: "../data/raw/cilantro_reviews.db"   # paths are relative to the scraper folder
+convert_dates: true
+download_images: false
+use_mongodb: false
+use_s3: false
+replace_urls: false
+
+backup_to_json: true
+json_path: "../data/raw/cilantro_rescrape_2025.json"
+
+log_level: "INFO"
+log_dir: "logs"
+
+resilience:
+  retry_on_session_death: 2
+  retry_backoff_base_seconds: 3
+  rate_limit_cooldown_seconds: 120
+
+# Only reviews from 2025-01-01 onward. Google dates are relative (approximate),
+# so reviews near the boundary may land on either side; filter exactly in pandas later.
+date_filter:
+  after: "2025-01-01"
+  mode: "early_stop"
+  on_unparseable_date: "include"
+businesses:
+  - url: "https://www.google.com/maps/place/zzqxv/@30.1026907,31.3724113,17z/data=!4m18!1m9!3m8!1s0x1458166b6bc9964b:0x858a8e7308daf45f!2sCilantro+Sheraton!8m2!3d30.1026907!4d31.3724113!9m1!1b1!16s%2Fg%2F11j0sqx__w!3m7!1s0x1458166b6bc9964b:0x858a8e7308daf45f!8m2!3d30.1026907!4d31.3724113!9m1!1b1!16s%2Fg%2F11j0sqx__w?entry=ttu"
+    custom_params: {company: "Cilantro", branch: "Cilantro Sheraton", governorate: "Cairo", area: "El Nozha / Sheraton", status: "Active", source: "Google Maps"}
+
+  - url: "https://www.google.com/maps/place/zzqxv/@29.9590664,31.2589736,17z/data=!4m18!1m9!3m8!1s0x145847f684b74a3d:0x3cdd92949b87dff0!2sCilantro+Street+9!8m2!3d29.9590664!4d31.2589736!9m1!1b1!16s%2Fg%2F1td8g8yg!3m7!1s0x145847f684b74a3d:0x3cdd92949b87dff0!8m2!3d29.9590664!4d31.2589736!9m1!1b1!16s%2Fg%2F1td8g8yg?entry=ttu"
+    custom_params: {company: "Cilantro", branch: "Cilantro Road 9 Maadi", governorate: "Cairo", area: "Maadi", status: "Active", source: "Google Maps"}
+
+  - url: "https://www.google.com/maps/place/zzqxv/@29.9695514,30.939485,17z/data=!4m18!1m9!3m8!1s0x1458574a83d6bf99:0x566839e13ead063!2sCilantro+October+Plaza!8m2!3d29.9695514!4d30.939485!9m1!1b1!16s%2Fg%2F11vy7k23rw!3m7!1s0x1458574a83d6bf99:0x566839e13ead063!8m2!3d29.9695514!4d30.939485!9m1!1b1!16s%2Fg%2F11vy7k23rw?entry=ttu"
+    custom_params: {company: "Cilantro", branch: "Cilantro October Plaza", governorate: "Giza", area: "6th of October", status: "Active", source: "Google Maps"}
+
+  - url: "https://www.google.com/maps/place/zzqxv/@30.0735348,31.3467377,17z/data=!4m18!1m9!3m8!1s0x14583fd84108638b:0xfce083e4ff9f4699!2sCilantro+City+Stars!8m2!3d30.0735348!4d31.3467377!9m1!1b1!16s%2Fg%2F11shlvdjry!3m7!1s0x14583fd84108638b:0xfce083e4ff9f4699!8m2!3d30.0735348!4d31.3467377!9m1!1b1!16s%2Fg%2F11shlvdjry?entry=ttu"
+    custom_params: {company: "Cilantro", branch: "Cilantro City Stars", governorate: "Cairo", area: "Nasr City", status: "Active", source: "Google Maps"}
+
